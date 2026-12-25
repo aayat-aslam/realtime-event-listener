@@ -7,6 +7,7 @@ import {
 } from 'react'
 
 import authService from '../services/authService'
+import { disconnectEcho } from '../services/echo'
 
 const AuthContext = createContext(null)
 
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
 
     const clearAuth = useCallback(() => {
         localStorage.removeItem('access_token')
+        disconnectEcho()
         setUser(null)
         setIsAuthenticated(false)
     }, [])

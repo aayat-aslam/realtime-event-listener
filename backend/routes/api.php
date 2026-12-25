@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EventController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,5 +38,24 @@ Route::prefix('auth')
         Route::post('/logout', [AuthController::class, 'logout']);
 
         Route::get('/me', [AuthController::class, 'me']);
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Live Events
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('events')
+    ->middleware(['auth:api', 'active'])
+    ->group(function () {
+
+        Route::get('/', [EventController::class, 'index']);
+
+        Route::get('/stats', [EventController::class, 'stats']);
+
+        Route::post('/', [EventController::class, 'store'])
+            ->middleware('throttle:60,1');
 
     });

@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Private channel auth at /api/broadcasting/auth, authenticated by JWT.
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['prefix' => 'api', 'middleware' => ['auth:api', 'active']],
+    )
     ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->alias([
