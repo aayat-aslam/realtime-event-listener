@@ -9,13 +9,14 @@ RUN apt-get update && apt-get install -y \
     zip \
     libzip-dev \
     libicu-dev \
+    libsqlite3-dev \
     && docker-php-ext-install \
         pdo_mysql \
+        pdo_sqlite \
         bcmath \
         pcntl \
         intl \
         zip \
-    && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
