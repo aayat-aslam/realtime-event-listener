@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Response;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends Controller
 {
@@ -88,12 +89,31 @@ class AuthController extends Controller
 
     /**
      * Refresh the current JWT.
+     *
+     * Accepts an expired token as long as it is within JWT_REFRESH_TTL,
+     * so this route is not behind auth:api.
      */
     public function refresh(): JsonResponse
     {
-        $user = auth('api')->user();
+        try {
+            $token = auth('api')->refresh();
+        } catch (JWTException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Token cannot be refreshed. Please log in again.',
+            ], Response::HTTP_UNAUTHORIZED);
+        }
 
-        $token = auth('api')->refresh();
+        $user = auth('api')->setToken($token)->user();
+
+        if (! $user || ! $user->is_active) {
+            auth('api')->invalidate();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Your account is inactive.',
+            ], Response::HTTP_FORBIDDEN);
+        }
 
         return $this->respondWithToken(
             $token,

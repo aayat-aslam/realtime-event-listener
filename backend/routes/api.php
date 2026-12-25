@@ -17,6 +17,11 @@ Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1');
 
+    // Outside auth:api on purpose: it must accept an expired token
+    // (within JWT_REFRESH_TTL), which auth:api would reject.
+    Route::post('/refresh', [AuthController::class, 'refresh'])
+        ->middleware('throttle:30,1');
+
 });
 
 /*
@@ -30,8 +35,6 @@ Route::prefix('auth')
     ->group(function () {
 
         Route::post('/logout', [AuthController::class, 'logout']);
-
-        Route::post('/refresh', [AuthController::class, 'refresh']);
 
         Route::get('/me', [AuthController::class, 'me']);
 

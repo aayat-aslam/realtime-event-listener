@@ -174,6 +174,63 @@ class AuthTest extends TestCase
     }
 
     /**
+     * An expired token can still be refreshed within the refresh TTL.
+     */
+    public function test_expired_token_can_be_refreshed(): void
+    {
+        $user = User::factory()->create();
+
+        $token = auth('api')->login($user);
+
+        $this->travel(config('jwt.ttl') + 1)->minutes();
+
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)
+            ->getJson('/api/auth/me')
+            ->assertUnauthorized();
+
+        $this->app['auth']->forgetGuards();
+
+        $response = $this->withToken($token)
+            ->postJson('/api/auth/refresh');
+
+        $response->assertOk()
+            ->assertJsonPath('data.user.id', $user->id);
+
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($response->json('access_token'))
+            ->getJson('/api/auth/me')
+            ->assertOk();
+    }
+
+    /**
+     * Refresh without a token is rejected.
+     */
+    public function test_refresh_requires_token(): void
+    {
+        $this->postJson('/api/auth/refresh')
+            ->assertUnauthorized();
+    }
+
+    /**
+     * An inactive account cannot refresh its token.
+     */
+    public function test_inactive_account_cannot_refresh_token(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+
+        $token = auth('api')->login($user);
+
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)
+            ->postJson('/api/auth/refresh')
+            ->assertForbidden();
+    }
+
+    /**
      * Logout should invalidate the token.
      */
     public function test_user_can_logout(): void
