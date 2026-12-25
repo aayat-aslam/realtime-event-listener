@@ -4,6 +4,10 @@ A full-stack app for publishing events and watching them move through a queue in
 
 The project shows a complete Laravel realtime pipeline: a JWT-secured REST API, queued listeners, and WebSocket broadcasting with Laravel Reverb, consumed by a React dashboard through Laravel Echo.
 
+![Dashboard with live stats, the publish form and the live event feed](docs/screenshots/dashboard.png)
+
+*The dashboard: live stat cards, the publish form with quick events, and the live feed. The two newest events are still waiting for the queue worker.*
+
 ## Features
 
 - **Authentication**: register, log in and log out with JWT. Tokens refresh automatically, and inactive accounts are blocked.
